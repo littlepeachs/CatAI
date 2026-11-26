@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+record=24549610
+archive=CatAI_Source_and_Checkpoints.tar.gz
+sha256=daaec9164710d9d68ee245437a9b8f9f20d0089218ac8e14748c92dde48467ac
+url="https://zenodo.org/records/$record/files/$archive?download=1"
+
+if [[ ${1:-} == --help || ${1:-} == -h ]]; then
+    cat <<'HELP'
+Usage: bash code/run [cpu|cpa_main|aho_ddg|few_shot|graph_inference|alloy|poe|poe_fig3d|active|active_replay|train_graph] [arguments]
+Examples: bash code/run few_shot alloy all
+          bash code/run few_shot fg 64
+          bash code/run poe
+Set CATAI_REPRO_ROOT to a directory containing the extracted CatAI code/ and data/, or set CATAI_REPRO_ARCHIVE to an existing copy of the Zenodo archive.
+HELP
+    exit 0
+fi
+
+if [[ -n ${CATAI_REPRO_ROOT:-} ]]; then
+    root=$(realpath "$CATAI_REPRO_ROOT")
+    [[ -f "$root/code/run" && -d "$root/data" ]] || { echo "Set CATAI_REPRO_ROOT to the extracted CatAI archive." >&2; exit 2; }
+else
+    cache="${CATAI_REPRO_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/catai}/zenodo-$record"
+    mkdir -p "$cache"
+    cache=$(realpath "$cache")
+    root="$cache/CatAI"
+    (
+        flock -x 9
+        if [[ -f "$root/code/run" && -s "$cache/installed-sha256" && $(<"$cache/installed-sha256") == "$sha256" ]]; then
+            exit 0
+        fi
+        if [[ -n ${CATAI_REPRO_ARCHIVE:-} ]]; then
+            source_archive=$(realpath "$CATAI_REPRO_ARCHIVE")
+        else
+            source_archive="$cache/$archive"
+            if [[ ! -f "$source_archive" ]]; then
+                partial="$source_archive.part"
+                curl --fail --location --retry 3 --continue-at - --user-agent CatAI-Reproduction/2.0 --output "$partial" "$url"
+                if ! printf '%s  %s\n' "$sha256" "$partial" | sha256sum --check --status; then
+                    mv "$partial" "$partial.invalid"
+                    echo "The downloaded CatAI archive failed its SHA-256 check." >&2
+                    exit 1
+                fi
+                mv "$partial" "$source_archive"
+            fi
+        fi
+        if ! printf '%s  %s\n' "$sha256" "$source_archive" | sha256sum --check --status; then
+            echo "The CatAI archive failed its SHA-256 check: $source_archive" >&2
+            exit 1
+        fi
+        temporary=$(mktemp -d "$cache/install.XXXXXXXX")
+        trap 'rm -rf "$temporary"' EXIT
+        tar -xzf "$source_archive" -C "$temporary"
+        [[ -f "$temporary/CatAI/code/run" ]] || { echo "The bundle is missing the CatAI runner." >&2; exit 1; }
+        if [[ -e "$root" ]]; then
+            mv "$root" "$(mktemp -d "$cache/previous.XXXXXXXX")/"
+        fi
+        mv "$temporary/CatAI" "$root"
+        printf '%s\n' "$sha256" > "$cache/installed-sha256"
+    ) 9>"$cache/setup.lock"
+fi
+
+repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+if [[ "$(realpath "$root/code/run")" == "$(realpath "${BASH_SOURCE[0]}")" ]]; then
+    echo "CATAI_REPRO_ROOT must point to the Zenodo or Code Ocean package." >&2
+    exit 2
+fi
+export CAPSULE_RESULTS=${CAPSULE_RESULTS:-$repo/results}
+exec bash "$root/code/run" "$@"

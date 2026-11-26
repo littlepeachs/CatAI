@@ -6,6 +6,20 @@ Its modular architecture allows new knowledge modules to be continuously incorpo
 
 ![CatAI overview](./figures/Figure1-simple.png)
 
+## Reproduce the paper
+
+The GitHub, Zenodo and Code Ocean packages use the same commands from their respective roots:
+
+```bash
+bash code/run few_shot alloy all
+bash code/run few_shot fg all
+bash code/run poe
+```
+
+The published archive includes original Alloy fold 1 and FG fold 0 checkpoints and held-out splits at 8, 16, 32, 64, 128 and 256 shots. It also includes the CPU reaction examples, canonical graph checkpoints, POE checkpoint, evaluation inputs and runtime requirements. The GitHub runner downloads and verifies the archive on first use. Allow about 36 GB of free space for the compressed and extracted copies, or set `CATAI_REPRO_CACHE` to a larger volume. Set `CATAI_REPRO_ROOT` to an extracted archive to use it directly. See `bash code/run --help` for the workflow names. GPU workflows use the Python 3.11, PyTorch 2.0.1+cu118 and (CUDA 11.8) PyG environment in the archive's `environment/` directory.
+
+[CatAI source and checkpoint archive](https://zenodo.org/records/24549610)
+
 ## Web app
 
 Access the **CatAI Web App** at **[https://catai-platform-2026.org/](https://catai-platform-2026.org/)**.
