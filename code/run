@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-record=24549610
+record=24575494
 archive=CatAI_Source_and_Checkpoints.tar.gz
-sha256=daaec9164710d9d68ee245437a9b8f9f20d0089218ac8e14748c92dde48467ac
+sha256=f82d89c865c17b832aeafa6e7d1c2acb860440a18e3268ce8626694898a1d77e
 url="https://zenodo.org/records/$record/files/$archive?download=1"
 
 if [[ ${1:-} == --help || ${1:-} == -h ]]; then

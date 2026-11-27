@@ -19,7 +19,7 @@ bash code/run fig3d_268
 
 The published archive includes original Alloy fold 1 and FG fold 0 checkpoints and held-out splits at 8, 16, 32, 64, 128 and 256 shots. It also includes the CPU reaction examples, canonical graph checkpoints, POE checkpoint, evaluation inputs and runtime requirements. The GitHub runner downloads and verifies the archive on first use. Allow about 36 GB of free space for the compressed and extracted copies, or set `CATAI_REPRO_CACHE` to a larger volume. Set `CATAI_REPRO_ROOT` to an extracted archive to use it directly. See `bash code/run --help` for the workflow names. GPU workflows use the Python 3.11, PyTorch 2.0.1+cu118 and (CUDA 11.8) PyG environment in the archive's `environment/` directory.
 
-[CatAI source and checkpoint archive](https://zenodo.org/records/24549610)
+[CatAI source and checkpoint archive](https://zenodo.org/records/24575494)
 
 The POE activity parity workflow computes MAE on all 268 original reference and prediction pairs and plots the 0–120 activity range. It writes to `results/figure3d_268/`. [PDF](figures/poe/Fig3d_268.pdf) · [PNG](figures/poe/Fig3d_268.png)
 
