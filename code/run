@@ -8,13 +8,19 @@ url="https://zenodo.org/records/$record/files/$archive?download=1"
 
 if [[ ${1:-} == --help || ${1:-} == -h ]]; then
     cat <<'HELP'
-Usage: bash code/run [cpu|cpa_main|aho_ddg|few_shot|graph_inference|alloy|poe|poe_fig3d|active|active_replay|train_graph] [arguments]
+Usage: bash code/run [cpu|cpa_main|aho_ddg|few_shot|graph_inference|alloy|poe|poe_fig3d|fig3d_268|active|active_replay|train_graph] [arguments]
 Examples: bash code/run few_shot alloy all
           bash code/run few_shot fg 64
           bash code/run poe
 Set CATAI_REPRO_ROOT to a directory containing the extracted CatAI code/ and data/, or set CATAI_REPRO_ARCHIVE to an existing copy of the Zenodo archive.
 HELP
     exit 0
+fi
+
+if [[ ${1:-} == fig3d_268 ]]; then
+    repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+    exec python "$repo/code/Fig3d_268.py" --csv "$repo/data/figure3d/Fig3d_268.csv" \
+        --output-dir "${CAPSULE_RESULTS:-$repo/results}/figure3d_268"
 fi
 
 if [[ -n ${CATAI_REPRO_ROOT:-} ]]; then

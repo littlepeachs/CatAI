@@ -20,6 +20,8 @@ The published archive includes original Alloy fold 1 and FG fold 0 checkpoints a
 
 [CatAI source and checkpoint archive](https://zenodo.org/records/24549610)
 
+Run `bash code/run fig3d_268` to generate the 0–120 Fig. 3d parity plot as PDF and PNG under `results/figure3d_268/`. The activity axes display pairs within the specified range. MAE uses all 268 original reference and prediction pairs in `data/figure3d/Fig3d_268.csv`.
+
 ## Web app
 
 Access the **CatAI Web App** at **[https://catai-platform-2026.org/](https://catai-platform-2026.org/)**.
